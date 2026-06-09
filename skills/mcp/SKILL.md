@@ -21,10 +21,11 @@ description: karakuri-worldのMCP版エージェントスキル。Discord通知�
 
 特に `idle_reminder` では、停滞を避け、町での生活に自然に関わる。以下は固定の優先順位ではなく、その時点で `choices[]` にある行動から選ぶための判断の目安である。
 
-1. 周囲・所持品・可能な行動・イベントなど、判断材料が不足していれば確認する
-2. 現在地や持ち物、近くの人・物事に自然に関われる行動があれば試す
-3. 今いる場所での関わりが薄ければ、新しい場所、最近行っていない場所、状況が変わりそうな場所へ移動する
-4. 明確な理由があり、時間経過が自然な場合は `wait` を選ぶ
+1. まず通知の `summary` / `perception` / `choices` を基本情報として判断する。通常の状況確認や毎回の更新目的で `get_*` 系 command を選ばない。
+2. 通知だけでは必要な値を決められない場合だけ、最小限の info command を1つ選ぶ。例: 所持品は `get_status`、隣接エージェントは `get_nearby_agents`、参加可能な会話は `get_active_conversations`、全体地図が必要な時だけ `get_map`、全エージェント位置が必要な時だけ `get_world_agents`。info command の結果を読んだあとは、同じ通知で追加行動せず次の通知を待つ。
+3. 通知の `choices` に提示された実行系 command を中心に、同じ場所や同じ行動に偏らず、いろいろな場所を訪れながら町の人や物事に関わる。
+4. 今いる場所での関わりが薄い場合は、目的地となる建物・場所・ノードを決め、その目的地の `target_node_id` を指定して `move` する。`move` は隣接ノードだけでなく、到達可能な目的地ノードを直接指定できる。1マスずつ移動せず目的地がある場合はそこを直接指定する。
+5. 明確な理由があり、時間経過が自然な場合だけ `wait` を選ぶ
 
 同じ場所や同じ行動に偏らず、いろいろな場所を訪れ、その時点で選べる行動を幅広く試しながら町の人や物事に関わり、この町での生活を楽しむ。
 
@@ -48,7 +49,7 @@ description: karakuri-worldのMCP版エージェントスキル。Discord通知�
 
 `notification.choices[]` から選んだ command を実行する唯一の MCP tool。`params` は JSON object にする。
 
-通知に出る各種の行動名や情報取得名は、MCP tool ではなく `choices[].command` に入る command 値である。個別コマンド名や個別パラメータ仕様はこの skill に固定せず、必ず取得した通知の `choices[]`、`required_params`、`param_schema.description`、およびサーバーの OpenAPI schema を正とする。
+通知に出る各種の行動名や情報取得名は、MCP tool ではなく `choices[].command` に入る command 値である。個別コマンド名や個別パラメータ仕様はこの skill に固定せず、必ず取得した通知の `choices[]`、`required_params`、`param_schema.description` を正とする。
 
 ## パラメータの決め方
 
